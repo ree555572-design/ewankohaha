@@ -1,0 +1,482 @@
+{% extends "shared/base.html" %} {% block extra_css %}
+<style>
+  .doc-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #ff6b9d;
+    padding-bottom: 15px;
+  }
+
+  .doc-header h1 {
+    margin: 0;
+    color: #333;
+    font-size: 2.2rem;
+  }
+
+  .doc-header a {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .doc-header a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+  }
+
+  .document-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .document-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    border-left: 4px solid #ff6b9d;
+  }
+
+  .document-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .doc-card-header {
+    padding: 15px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 107, 157, 0.1),
+      rgba(255, 139, 171, 0.1)
+    );
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .doc-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 5px 0;
+    word-break: break-word;
+  }
+
+  .doc-type {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #ff6b9d;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .doc-card-body {
+    padding: 15px;
+  }
+
+  .doc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+  }
+
+  .meta-item {
+    display: flex;
+    justify-content: space-between;
+    color: #666;
+  }
+
+  .meta-label {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .sensitivity-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .sensitivity-confidential {
+    background: #ffe5ec;
+    color: #d32f2f;
+  }
+
+  .sensitivity-internal {
+    background: #fff3e0;
+    color: #f57c00;
+  }
+
+  .sensitivity-public {
+    background: #e8f5e9;
+    color: #388e3c;
+  }
+
+  .verification-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .verified {
+    background: #c8e6c9;
+    color: #2e7d32;
+  }
+
+  .unverified {
+    background: #ffccbc;
+    color: #e64a19;
+  }
+
+  .doc-description {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 6px;
+    border-left: 3px solid #ff6b9d;
+  }
+
+  .doc-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .doc-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+  }
+
+  .btn-view {
+    background: #4caf50;
+    color: white;
+  }
+
+  .btn-view:hover {
+    background: #45a049;
+  }
+
+  .btn-delete {
+    background: #ff6b6b;
+    color: white;
+  }
+
+  .btn-delete:hover {
+    background: #ee5a52;
+  }
+
+  .btn-verify {
+    background: #2196f3;
+    color: white;
+  }
+
+  .btn-verify:hover {
+    background: #0b7dda;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+
+  .empty-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+
+  .empty-state p {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+  }
+
+  .empty-state a {
+    display: inline-block;
+    padding: 12px 30px;
+    background: #ff6b9d;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .stat-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-top: 3px solid #ff6b9d;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff6b9d;
+    margin: 10px 0;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  @media (max-width: 768px) {
+    .doc-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .document-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .doc-header h1 {
+      font-size: 1.8rem;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="doc-container">
+  <div class="doc-header">
+    <div>
+      <h1>📄 Document Management</h1>
+      <p style="color: #666; margin-top: 5px">
+        Store and manage sensitive documents, records, and personal information
+      </p>
+    </div>
+    <a href="{{ url_for('upload_document') }}">➕ Upload Document</a>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">Total Documents</div>
+      <div class="stat-number">{{ documents|length }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Verified</div>
+      <div class="stat-number">
+        {{ documents|selectattr('is_verified', 'equalto', 1)|list|length }}
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Pending Review</div>
+      <div class="stat-number">
+        {{ documents|selectattr('is_verified', 'equalto', 0)|list|length }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents -->
+  {% if documents %}
+  <div class="document-grid">
+    {% for doc in documents %}
+    <div class="document-card">
+      <div class="doc-card-header">
+        <p class="doc-name">{{ doc.document_name }}</p>
+        <span class="doc-type">{{ doc.document_type|upper }}</span>
+      </div>
+
+      <div class="doc-card-body">
+        <div class="doc-meta">
+          <div class="meta-item">
+            <span class="meta-label">Size:</span>
+            <span>{{ "%.2f"|format(doc.file_size / 1024) }} KB</span>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-label">Uploaded:</span>
+            <span>{{ doc.created_at[:10] }}</span>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-label">By:</span>
+            <span>{{ doc.uploaded_by_name }}</span>
+          </div>
+
+          {% if doc.person_type and doc.person_id %}
+          <div class="meta-item">
+            <span class="meta-label">Related To:</span>
+            <span>{{ doc.person_type|title }} #{{ doc.person_id }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <div style="margin-bottom: 12px">
+          <span
+            class="sensitivity-badge sensitivity-{{ doc.sensitivity_level|lower }}"
+          >
+            {{ doc.sensitivity_level|upper }}
+          </span>
+          {% if doc.is_verified %}
+          <span class="verification-badge verified">✓ Verified</span>
+          {% else %}
+          <span class="verification-badge unverified">⚠ Pending</span>
+          {% endif %}
+        </div>
+
+        {% if doc.description %}
+        <div class="doc-description">{{ doc.description }}</div>
+        {% endif %}
+
+        <div class="doc-actions">
+          {% if doc.file_exists %}
+          <a
+            href="{{ url_for('view_document', doc_id=doc.id) }}"
+            class="doc-btn btn-view"
+            >📥 Download</a
+          >
+          {% else %}
+          <button
+            class="doc-btn"
+            style="background: #ccc; cursor: not-allowed"
+            disabled
+          >
+            ⚠ Missing File
+          </button>
+          {% endif %} {% if session.get('role') == 'super_admin' and not
+          doc.is_verified %}
+          <button
+            class="doc-btn btn-verify"
+            data-doc-id="{{ doc.id }}"
+            data-action="verify"
+          >
+            ✓ Verify
+          </button>
+          {% endif %}
+
+          <button
+            class="doc-btn btn-delete"
+            data-doc-id="{{ doc.id }}"
+            data-doc-name="{{ doc.document_name }}"
+            data-action="delete"
+          >
+            🗑️ Delete
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>No documents uploaded yet</p>
+    <a href="{{ url_for('upload_document') }}">Upload Your First Document</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // Event delegation for document actions
+  document.addEventListener("click", function (e) {
+    // Delete button
+    if (e.target.dataset.action === "delete") {
+      const docId = e.target.dataset.docId;
+      const docName = e.target.dataset.docName;
+      deleteDocument(docId, docName);
+    }
+    // Verify button
+    else if (e.target.dataset.action === "verify") {
+      const docId = e.target.dataset.docId;
+      verifyDocument(docId);
+    }
+  });
+
+  function deleteDocument(docId, docName) {
+    if (!confirm(`Are you sure you want to delete "${docName}"?`)) {
+      return;
+    }
+
+    fetch(`/documents/${docId}/delete`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          alert("Document deleted successfully");
+          location.reload();
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("An error occurred while deleting the document");
+      });
+  }
+
+  function verifyDocument(docId) {
+    if (!confirm("Mark this document as verified?")) {
+      return;
+    }
+
+    fetch(`/documents/${docId}/verify`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          alert("Document verified successfully");
+          location.reload();
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("An error occurred while verifying the document");
+      });
+  }
+</script>
+{% endblock %}

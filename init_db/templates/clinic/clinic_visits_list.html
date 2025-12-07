@@ -1,0 +1,880 @@
+{% extends "shared/base.html" %} {% block extra_css %}
+<style>
+  .visits-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .visits-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 15px;
+  }
+
+  .visits-header h1 {
+    margin: 0;
+    color: #333;
+  }
+
+  .btn-new-visit {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+
+  .btn-new-visit:hover {
+    background-color: #218838;
+  }
+
+  .visits-table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .visits-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .visits-table th {
+    background: #f8f9fa;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid #ddd;
+    color: #333;
+  }
+
+  .visits-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .visits-table tr:hover {
+    background: #f9f9f9;
+  }
+
+  .person-type-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .badge-student {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .badge-teacher {
+    background: #cce5ff;
+    color: #0056b3;
+  }
+
+  .complaint-text {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #666;
+    font-size: 13px;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 5px;
+  }
+
+  .btn-view {
+    padding: 6px 12px;
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+
+  .btn-view:hover {
+    background-color: #138496;
+  }
+
+  .btn-delete {
+    padding: 6px 12px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+  }
+
+  .btn-delete:hover {
+    background-color: #c82333;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: #999;
+  }
+
+  .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+  }
+
+  .stat-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .stat-box {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #007bff;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #007bff;
+    margin: 10px 0;
+  }
+
+  .stat-label {
+    color: #666;
+    font-size: 14px;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="visits-container">
+  <div class="visits-header">
+    <h1>📋 Clinic Visit Records</h1>
+    <a href="{{ url_for('clinic_visit') }}" class="btn-new-visit"
+      >+ New Visit Record</a
+    >
+  </div>
+
+  <!-- Statistics -->
+  <div class="stat-boxes">
+    <div class="stat-box">
+      <div class="stat-label">Total Visits</div>
+      <div class="stat-number">{{ visits|length }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Students</div>
+      <div class="stat-number">
+        {{ visits|selectattr('person_type', 'equalto', 'student')|list|length }}
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Teachers</div>
+      <div class="stat-number">
+        {{ visits|selectattr('person_type', 'equalto', 'teacher')|list|length }}
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Referrals</div>
+      <div class="stat-number">
+        {{ visits|selectattr('referral_needed', 'equalto', 1)|list|length }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Visits Table -->
+  {% if visits %}
+  <div class="visits-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Person</th>
+          <th>Type</th>
+          <th>Chief Complaint</th>
+          <th>Diagnosis</th>
+          <th>Referral</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for visit in visits %}
+        <tr>
+          <td>
+            <strong>{{ visit.visit_date }}</strong><br />
+            <small>{{ visit.visit_time or '—' }}</small>
+          </td>
+          <td>
+            <strong>{{ visit.person_name }}</strong><br />
+            <small>{{ visit.person_code }}</small>
+          </td>
+          <td>
+            <span
+              class="person-type-badge {% if visit.person_type == 'student' %}badge-student{% else %}badge-teacher{% endif %}"
+            >
+              {{ visit.person_type|upper }}
+            </span>
+          </td>
+          <td class="complaint-text" title="{{ visit.chief_complaint }}">
+            {{ visit.chief_complaint }}
+          </td>
+          <td>
+            {% if visit.diagnosis %}
+            <small
+              >{{ visit.diagnosis[:50] }}{{ '...' if visit.diagnosis|length > 50
+              else '' }}</small
+            >
+            {% else %}
+            <small style="color: #999">—</small>
+            {% endif %}
+          </td>
+          <td>
+            {% if visit.referral_needed == 1 %}
+            <span style="color: #dc3545; font-weight: 600">✓ Yes</span>
+            {% else %}
+            <span style="color: #999">No</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button
+                type="button"
+                class="btn-view"
+                onclick="openViewModal({{ visit.id }}, '{{ visit.person_name }}', '{{ visit.visit_date }}', '{{ visit.chief_complaint }}', '{{ visit.diagnosis or '' }}', '{{ visit.treatment_provided or '' }}')"
+              >
+                View
+              </button>
+              <button
+                type="button"
+                class="btn-delete"
+                onclick="openDeleteModal({{ visit.id }}, '{{ visit.person_name }}')"
+              >
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📭</div>
+    <h3>No clinic visit records found</h3>
+    <p>
+      Start by
+      <a
+        href="{{ url_for('clinic_visit') }}"
+        style="color: #007bff; font-weight: 600"
+        >creating a new clinic visit record</a
+      >
+    </p>
+  </div>
+  {% endif %}
+
+  <br />
+  <a
+    href="{{ url_for('dashboard') }}"
+    style="color: #007bff; font-weight: 600; text-decoration: none"
+    >← Back to Dashboard</a
+  >
+</div>
+
+<!-- View Modal -->
+<div id="viewModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Clinic Visit Details</h2>
+      <button type="button" class="modal-close" onclick="closeViewModal()">
+        &times;
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="visitDetailsContainer">
+        <div class="loading">Loading visit details...</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeViewModal()">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="modal">
+  <div class="modal-content modal-small">
+    <div class="modal-header">
+      <h2>Confirm Delete</h2>
+      <button type="button" class="modal-close" onclick="closeDeleteModal()">
+        &times;
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>
+        Are you sure you want to delete the clinic visit record for
+        <strong id="deletePersonName"></strong>?
+      </p>
+      <p class="warning-text">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeDeleteModal()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn-delete"
+        id="confirmDeleteBtn"
+        onclick="confirmDelete()"
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    max-width: 700px;
+    animation: slideIn 0.3s ease-out;
+    max-height: 85vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-small {
+    max-width: 400px;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #999;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .modal-close:hover {
+    background-color: #f0f0f0;
+    color: #333;
+  }
+
+  .modal-body {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Modal Content Styles */
+  .visit-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-section h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    color: #666;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin: 10px 0 8px 0;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 8px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: #666;
+    min-width: 120px;
+  }
+
+  .detail-value {
+    color: #333;
+    text-align: right;
+    flex: 1;
+    word-wrap: break-word;
+  }
+
+  .detail-value.full-width {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+  }
+
+  .warning-text {
+    color: #d32f2f;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+
+  /* Button Styles */
+  .btn-secondary,
+  .btn-delete {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary {
+    background-color: #f0f0f0;
+    color: #333;
+  }
+
+  .btn-secondary:hover {
+    background-color: #e0e0e0;
+  }
+
+  .btn-delete {
+    background-color: #d32f2f;
+    color: white;
+  }
+
+  .btn-delete:hover {
+    background-color: #b71c1c;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .modal-content {
+      width: 95%;
+      max-height: 90vh;
+    }
+
+    .visit-details {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .modal-body {
+      padding: 15px;
+    }
+
+    .modal-footer {
+      padding: 15px;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
+<script>
+  // Store current visit ID for delete confirmation
+  let currentDeleteVisitId = null;
+
+  // Open View Modal
+  function openViewModal(
+    visitId,
+    personName,
+    visitDate,
+    chiefComplaint,
+    diagnosis,
+    treatment
+  ) {
+    const modal = document.getElementById("viewModal");
+    const container = document.getElementById("visitDetailsContainer");
+
+    // Show loading state
+    container.innerHTML = '<div class="loading">Loading visit details...</div>';
+    modal.classList.add("show");
+
+    // Fetch full visit details via AJAX
+    fetch(`/api/clinic-visit/${visitId}`)
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          container.innerHTML = buildVisitDetailsHTML(data.visit);
+        } else {
+          container.innerHTML = `<div class="error-message">Error loading visit details: ${data.message}</div>`;
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching visit details:", error);
+        container.innerHTML = `<div class="error-message">Error loading visit details. Please try again.</div>`;
+      });
+  }
+
+  // Close View Modal
+  function closeViewModal() {
+    document.getElementById("viewModal").classList.remove("show");
+  }
+
+  // Open Delete Modal
+  function openDeleteModal(visitId, personName) {
+    currentDeleteVisitId = visitId;
+    document.getElementById("deletePersonName").textContent = personName;
+    document.getElementById("deleteModal").classList.add("show");
+  }
+
+  // Close Delete Modal
+  function closeDeleteModal() {
+    document.getElementById("deleteModal").classList.remove("show");
+    currentDeleteVisitId = null;
+  }
+
+  // Confirm and Submit Delete
+  function confirmDelete() {
+    if (!currentDeleteVisitId) return;
+
+    const deleteBtn = document.getElementById("confirmDeleteBtn");
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = "Deleting...";
+
+    // Submit delete via AJAX
+    fetch(`/clinic-visit/${currentDeleteVisitId}/delete`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (response.ok) {
+          // Success - reload the page
+          window.location.reload();
+        } else {
+          throw new Error("Delete failed");
+        }
+      })
+      .catch((error) => {
+        console.error("Error deleting visit:", error);
+        deleteBtn.disabled = false;
+        deleteBtn.textContent = "Delete";
+        alert("Error deleting clinic visit. Please try again.");
+      });
+  }
+
+  // Build HTML for visit details
+  function buildVisitDetailsHTML(visit) {
+    return `
+    <div class="visit-details">
+      <div class="detail-section">
+        <h3>Patient Information</h3>
+        <div class="detail-row">
+          <span class="detail-label">Name:</span>
+          <span class="detail-value">${escapeHtml(visit.person_name)}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Type:</span>
+          <span class="detail-value">${escapeHtml(visit.person_type)}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Visit Date:</span>
+          <span class="detail-value">${escapeHtml(visit.visit_date)}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Visit Time:</span>
+          <span class="detail-value">${escapeHtml(visit.visit_time)}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Nurse Information</h3>
+        <div class="detail-row">
+          <span class="detail-label">Nurse:</span>
+          <span class="detail-value">${escapeHtml(visit.nurse_name)}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Vital Signs</h3>
+        <div class="detail-row">
+          <span class="detail-label">Temperature:</span>
+          <span class="detail-value">${
+            visit.temperature ? visit.temperature + "°C" : "N/A"
+          }</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Blood Pressure:</span>
+          <span class="detail-value">${escapeHtml(
+            visit.blood_pressure || "N/A"
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Heart Rate:</span>
+          <span class="detail-value">${
+            visit.heart_rate ? visit.heart_rate + " bpm" : "N/A"
+          }</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Respiratory Rate:</span>
+          <span class="detail-value">${
+            visit.respiratory_rate
+              ? visit.respiratory_rate + " breaths/min"
+              : "N/A"
+          }</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Clinical Findings</h3>
+        <div class="detail-row">
+          <span class="detail-label">Chief Complaint:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.chief_complaint
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Physical Exam:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.physical_examination || "N/A"
+          )}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Assessment & Diagnosis</h3>
+        <div class="detail-row">
+          <span class="detail-label">Diagnosis:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.diagnosis || "N/A"
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Assessment:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.assessment || "N/A"
+          )}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Treatment & Recommendations</h3>
+        <div class="detail-row">
+          <span class="detail-label">Treatment:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.treatment_provided || "N/A"
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Medications:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.medications_given || "N/A"
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">First Aid:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.first_aid_provided || "N/A"
+          )}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Recommendations:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.recommendations || "N/A"
+          )}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Referral & Follow-up</h3>
+        <div class="detail-row">
+          <span class="detail-label">Referral Needed:</span>
+          <span class="detail-value">${
+            visit.referral_needed ? "Yes" : "No"
+          }</span>
+        </div>
+        ${
+          visit.referral_needed
+            ? `
+          <div class="detail-row">
+            <span class="detail-label">Referral Type:</span>
+            <span class="detail-value full-width">${escapeHtml(
+              visit.referral_type || "N/A"
+            )}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Referral To:</span>
+            <span class="detail-value full-width">${escapeHtml(
+              visit.referral_to || "N/A"
+            )}</span>
+          </div>
+        `
+            : ""
+        }
+        <div class="detail-row">
+          <span class="detail-label">Follow-up Required:</span>
+          <span class="detail-value">${
+            visit.follow_up_required ? "Yes" : "No"
+          }</span>
+        </div>
+        ${
+          visit.follow_up_required
+            ? `
+          <div class="detail-row">
+            <span class="detail-label">Follow-up Date:</span>
+            <span class="detail-value">${escapeHtml(
+              visit.follow_up_date || "N/A"
+            )}</span>
+          </div>
+        `
+            : ""
+        }
+      </div>
+
+      <div class="detail-section">
+        <h3>Additional Notes</h3>
+        <div class="detail-row">
+          <span class="detail-label">Visit Notes:</span>
+          <span class="detail-value full-width">${escapeHtml(
+            visit.visit_notes || "N/A"
+          )}</span>
+        </div>
+      </div>
+    </div>
+  `;
+  }
+
+  // Escape HTML to prevent XSS
+  function escapeHtml(text) {
+    if (!text) return "";
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Close modals when clicking outside
+  window.addEventListener("click", function (event) {
+    const viewModal = document.getElementById("viewModal");
+    const deleteModal = document.getElementById("deleteModal");
+
+    if (event.target === viewModal) {
+      closeViewModal();
+    }
+    if (event.target === deleteModal) {
+      closeDeleteModal();
+    }
+  });
+
+  // Close modals on ESC key
+  window.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeViewModal();
+      closeDeleteModal();
+    }
+  });
+</script>
+{% endblock %}

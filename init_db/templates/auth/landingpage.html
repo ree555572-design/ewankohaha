@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Health Record Management System</title>
+
+    <!-- Boxicons CSS -->
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Main CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <style>
+      /* LANDING PAGE OVERRIDE */
+      body {
+        overflow-y: auto;
+      }
+
+      .landing-wrapper {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* HEADER */
+      .landing-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem 0;
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .logo-text h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+      }
+
+      .logo-text p {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0;
+      }
+
+      .nav-toggle {
+        display: none;
+        font-size: 1.8rem;
+        color: #fff;
+        cursor: pointer;
+        background: none;
+        border: none;
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-link {
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+
+      .nav-link:hover {
+        color: #ff6b9d;
+      }
+
+      /* MAIN CONTENT */
+      .landing-content {
+        flex: 1;
+        margin-top: 80px;
+      }
+
+      .section-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 4rem 1.5rem;
+      }
+
+      /* HERO SECTION */
+      .hero-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2.5rem;
+        text-align: center;
+      }
+
+      .hero-content h1 {
+        font-size: 3rem;
+        color: #fff;
+        margin: 0 0 1.5rem 0;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .hero-content p {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0 0 1.8rem 0;
+        max-width: 500px;
+        line-height: 1.8;
+        font-weight: 500;
+      }
+
+      .hero-image {
+        max-width: 220px;
+        width: 100%;
+        border-radius: 12px;
+        opacity: 0.95;
+        transition: transform 0.3s ease;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      }
+
+      .hero-image:hover {
+        transform: scale(1.03);
+      }
+
+      .btn-primary {
+        display: inline-block;
+        background: linear-gradient(135deg, #6a1b2a 0%, #8b2340 100%);
+        color: #fff;
+        padding: 11px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(106, 27, 42, 0.3);
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(106, 27, 42, 0.4);
+      }
+
+      /* ABOUT SECTION */
+      .about-section {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 2.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin: 2rem auto;
+        max-width: 700px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+      }
+
+      .about-image {
+        max-width: 180px;
+        width: 100%;
+        border-radius: 12px;
+        opacity: 0.95;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      }
+
+      .about-content {
+        text-align: center;
+      }
+
+      .about-content h2 {
+        font-size: 2.4rem;
+        color: #fff;
+        margin: 0 0 1rem 0;
+        font-weight: 700;
+      }
+
+      .about-content p {
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.8;
+        font-size: 1.05rem;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      /* FEATURES SECTION */
+      .features-header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .features-header h2 {
+        font-size: 2.4rem;
+        color: #fff;
+        margin: 0;
+        font-weight: 700;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.8rem;
+      }
+
+      .feature-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1.8rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .feature-card i {
+        font-size: 2.5rem;
+        color: #ff6b9d;
+        margin-bottom: 0.8rem;
+      }
+
+      .feature-card h3 {
+        color: #fff;
+        font-size: 1.3rem;
+        margin: 0 0 0.8rem 0;
+        font-weight: 600;
+      }
+
+      .feature-card p {
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.7;
+        font-size: 1rem;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      /* FOOTER */
+      .landing-footer {
+        text-align: center;
+        padding: 1.8rem;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.85rem;
+      }
+
+      /* RESPONSIVE */
+      @media screen and (min-width: 768px) {
+        .hero-section {
+          flex-direction: row-reverse;
+          text-align: left;
+          gap: 3rem;
+          align-items: center;
+        }
+
+        .hero-content {
+          flex: 1;
+        }
+
+        .hero-content h1 {
+          font-size: 2.8rem;
+        }
+
+        .hero-image {
+          max-width: 250px;
+        }
+
+        .about-section {
+          flex-direction: row;
+          text-align: left;
+          gap: 2.5rem;
+          align-items: center;
+        }
+
+        .about-content {
+          text-align: left;
+          flex: 1;
+        }
+
+        .about-content h2 {
+          font-size: 2.6rem;
+        }
+
+        .about-image {
+          max-width: 200px;
+        }
+
+        .features-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2rem;
+        }
+
+        .features-header h2 {
+          font-size: 2.6rem;
+          margin-bottom: 2rem;
+        }
+
+        .nav-menu {
+          gap: 2rem;
+        }
+      }
+
+      @media screen and (max-width: 767px) {
+        .nav-menu {
+          display: none;
+        }
+
+        .nav-toggle {
+          display: block;
+        }
+
+        .header-content {
+          padding: 0 1rem;
+        }
+
+        .logo-text h1 {
+          font-size: 1.3rem;
+        }
+
+        .hero-content h1 {
+          font-size: 1.8rem;
+        }
+
+        .hero-content p {
+          font-size: 0.85rem;
+        }
+
+        .features-header h2 {
+          font-size: 1.6rem;
+        }
+
+        .about-section {
+          padding: 1.8rem;
+        }
+
+        .feature-card {
+          padding: 1.5rem;
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+
+        .feature-card i {
+          font-size: 2.2rem;
+        }
+
+        .feature-card h3 {
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="landing-wrapper">
+      <!-- HEADER -->
+      <header class="landing-header">
+        <div class="header-content">
+          <div class="logo-section">
+            <div class="logo-text">
+              <h1>LYFJSHS</h1>
+              <p>Health Record Management System</p>
+            </div>
+          </div>
+          <nav>
+            <button class="nav-toggle" id="nav-toggle">
+              <i class="bx bx-menu"></i>
+            </button>
+            <ul class="nav-menu" id="nav-menu">
+              <li><a href="#home" class="nav-link">Home</a></li>
+              <li><a href="#about" class="nav-link">About</a></li>
+              <li><a href="#features" class="nav-link">Features</a></li>
+              <li>
+                <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="landing-content">
+        <!-- HERO SECTION -->
+        <section class="section-container" id="home">
+          <div class="hero-section">
+            <div class="hero-content">
+              <h1>LYFJSHS Health Record Management</h1>
+              <p>
+                Manage student and teacher health records easily and securely
+                with our comprehensive management platform.
+              </p>
+            </div>
+            <img
+              src="{{ url_for('static', filename='imgs/b51e5fa8f3941aba3009c7831cd41533-removebg-preview.png') }}"
+              alt="Health"
+              class="hero-image"
+            />
+          </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section class="section-container" id="about">
+          <div class="about-section">
+            <img
+              src="{{ url_for('static', filename='imgs/441d62de48586b5f759a75be6418e600-removebg-preview.png') }}"
+              alt="About"
+              class="about-image"
+            />
+            <div class="about-content">
+              <h2>About This System</h2>
+              <p>
+                Our system simplifies the management of student and teacher
+                health records, ensuring accuracy, privacy, and quick access to
+                medical information. Built with security in mind, LYFJSHS
+                provides a comprehensive solution for educational institutions
+                to maintain and track health data efficiently.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURES SECTION -->
+        <section class="section-container" id="features">
+          <div class="features-header">
+            <h2>Key Features</h2>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card">
+              <i class="bx bx-lock"></i>
+              <h3>Secure Data</h3>
+              <p>
+                All information is encrypted and safely stored with
+                industry-standard security protocols.
+              </p>
+            </div>
+            <div class="feature-card">
+              <i class="bx bx-user-check"></i>
+              <h3>Easy Access</h3>
+              <p>
+                Authorized personnel can quickly access and update records with
+                role-based permissions.
+              </p>
+            </div>
+            <div class="feature-card">
+              <i class="bx bx-bar-chart-alt-2"></i>
+              <h3>Analytics</h3>
+              <p>
+                Monitor health trends and generate comprehensive reports with
+                one click.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="landing-footer">
+        <p>&copy; Health Record Management System | LYFJSHS 2025</p>
+      </footer>
+    </div>
+
+    <!-- NAVIGATION SCRIPT -->
+    <script>
+      const navToggle = document.getElementById("nav-toggle");
+      const navMenu = document.getElementById("nav-menu");
+
+      if (navToggle) {
+        navToggle.addEventListener("click", () => {
+          navMenu.style.display =
+            navMenu.style.display === "flex" ? "none" : "flex";
+        });
+      }
+
+      // Close menu when clicking on a link
+      const navLinks = document.querySelectorAll(".nav-link");
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (navMenu.style.display === "flex") {
+            navMenu.style.display = "none";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

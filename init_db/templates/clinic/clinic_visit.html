@@ -1,0 +1,692 @@
+{% extends "shared/base.html" %} {% block extra_css %}
+<style>
+  .clinic-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .clinic-header {
+    margin-bottom: 30px;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 15px;
+  }
+
+  .clinic-header h1 {
+    margin: 0;
+    color: #333;
+  }
+
+  .form-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #007bff;
+  }
+
+  .form-section h2 {
+    margin-top: 0;
+    color: #007bff;
+    font-size: 18px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .form-row .form-group {
+    margin-bottom: 0;
+  }
+
+  label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+    font-size: 14px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  input[type="number"],
+  select,
+  textarea {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.3s;
+  }
+
+  input[type="text"]:focus,
+  input[type="date"]:focus,
+  input[type="time"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .vital-signs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+  }
+
+  .vital-sign-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vital-sign-item label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+  }
+
+  .vital-sign-item input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+
+  .vital-sign-item input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+  }
+
+  .checkbox-group {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .checkbox-item input[type="checkbox"] {
+    cursor: pointer;
+  }
+
+  .checkbox-item label {
+    margin: 0;
+    cursor: pointer;
+    font-weight: 400;
+  }
+
+  .form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+  }
+
+  button,
+  .btn-action {
+    flex: 1;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  .btn-submit {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .btn-submit:hover {
+    background-color: #218838;
+  }
+
+  .btn-cancel {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .btn-cancel:hover {
+    background-color: #5a6268;
+  }
+
+  .required {
+    color: #dc3545;
+  }
+
+  .info-box {
+    background: #e7f3ff;
+    border-left: 4px solid #007bff;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #004085;
+  }
+
+  .person-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    border-left: 4px solid #007bff;
+  }
+
+  .person-info p {
+    margin: 5px 0;
+    color: #333;
+  }
+
+  .person-info strong {
+    color: #007bff;
+  }
+
+  @media (max-width: 768px) {
+    .vital-signs-grid,
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+
+    .form-buttons {
+      flex-direction: column;
+    }
+
+    button,
+    .btn-action {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="clinic-container">
+  <div class="clinic-header">
+    <h1>📋 Clinic Visit Record</h1>
+    <p style="color: #666; margin-top: 5px">
+      Record comprehensive health data for school clinic visits
+    </p>
+  </div>
+
+  <div class="info-box">
+    ℹ️ Please fill out all required fields (<span class="required">*</span>)
+    accurately. This information will be stored securely in the health records
+    system.
+  </div>
+
+  <form
+    id="clinicVisitForm"
+    method="POST"
+    action="{{ url_for('clinic_visit') }}"
+  >
+    <!-- Person Selection Section -->
+    <div class="form-section">
+      <h2>👤 Patient Information</h2>
+
+      <div class="form-group">
+        <label for="personType"
+          >Person Type <span class="required">*</span></label
+        >
+        <select id="personType" name="person_type" required>
+          <option value="">Select person type...</option>
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="personId"
+          >Select Person <span class="required">*</span></label
+        >
+        <select id="personId" name="person_id" required>
+          <option value="">First select person type above...</option>
+        </select>
+      </div>
+
+      <div id="personInfoDisplay" class="person-info" style="display: none">
+        <p><strong>Name:</strong> <span id="personName"></span></p>
+        <p><strong>ID:</strong> <span id="personCode"></span></p>
+        <p><strong>Class/Dept:</strong> <span id="personClass"></span></p>
+      </div>
+    </div>
+
+    <!-- Visit Details Section -->
+    <div class="form-section">
+      <h2>📅 Visit Details</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="visitDate"
+            >Visit Date <span class="required">*</span></label
+          >
+          <input type="date" id="visitDate" name="visit_date" required />
+        </div>
+
+        <div class="form-group">
+          <label for="visitTime"
+            >Visit Time <span class="required">*</span></label
+          >
+          <input type="time" id="visitTime" name="visit_time" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="nurseName">Nurse/Staff Name</label>
+        <input
+          type="text"
+          id="nurseName"
+          name="nurse_name"
+          placeholder="Name of healthcare provider"
+        />
+      </div>
+    </div>
+
+    <!-- Vital Signs Section -->
+    <div class="form-section">
+      <h2>🌡️ Vital Signs</h2>
+
+      <div class="vital-signs-grid">
+        <div class="vital-sign-item">
+          <label for="temperature">Temperature (°C)</label>
+          <input
+            type="number"
+            id="temperature"
+            name="temperature"
+            placeholder="e.g., 37.5"
+            step="0.1"
+          />
+        </div>
+
+        <div class="vital-sign-item">
+          <label for="bloodPressure">Blood Pressure (mmHg)</label>
+          <input
+            type="text"
+            id="bloodPressure"
+            name="blood_pressure"
+            placeholder="e.g., 120/80"
+          />
+        </div>
+
+        <div class="vital-sign-item">
+          <label for="heartRate">Heart Rate (bpm)</label>
+          <input
+            type="number"
+            id="heartRate"
+            name="heart_rate"
+            placeholder="e.g., 72"
+          />
+        </div>
+
+        <div class="vital-sign-item">
+          <label for="respiratoryRate">Respiratory Rate (breaths/min)</label>
+          <input
+            type="number"
+            id="respiratoryRate"
+            name="respiratory_rate"
+            placeholder="e.g., 16"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Chief Complaint Section -->
+    <div class="form-section">
+      <h2>🔍 Chief Complaint</h2>
+
+      <div class="form-group">
+        <label for="chiefComplaint"
+          >Reason for Visit <span class="required">*</span></label
+        >
+        <textarea
+          id="chiefComplaint"
+          name="chief_complaint"
+          placeholder="Describe the main reason for the clinic visit..."
+          required
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Physical Examination Section -->
+    <div class="form-section">
+      <h2>🔬 Physical Examination</h2>
+
+      <div class="form-group">
+        <label for="physicalExamination">Observations and Findings</label>
+        <textarea
+          id="physicalExamination"
+          name="physical_examination"
+          placeholder="Document physical examination findings, observations, etc..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Diagnosis/Assessment Section -->
+    <div class="form-section">
+      <h2>⚕️ Diagnosis/Assessment</h2>
+
+      <div class="form-group">
+        <label for="diagnosis">Preliminary Diagnosis</label>
+        <textarea
+          id="diagnosis"
+          name="diagnosis"
+          placeholder="Medical diagnosis or condition identified..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="assessment">Assessment</label>
+        <textarea
+          id="assessment"
+          name="assessment"
+          placeholder="Overall health assessment and findings..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Treatment Section -->
+    <div class="form-section">
+      <h2>💊 Treatment Provided</h2>
+
+      <div class="form-group">
+        <label for="medicationsGiven">Medications Given</label>
+        <textarea
+          id="medicationsGiven"
+          name="medications_given"
+          placeholder="List any medications administered..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="firstAid">First Aid Provided</label>
+        <textarea
+          id="firstAid"
+          name="first_aid_provided"
+          placeholder="Describe any first aid or emergency treatment..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="treatmentProvided">General Treatment</label>
+        <textarea
+          id="treatmentProvided"
+          name="treatment_provided"
+          placeholder="Other treatments or procedures performed..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="recommendations">Recommendations</label>
+        <textarea
+          id="recommendations"
+          name="recommendations"
+          placeholder="Recommendations for continued care, rest, or follow-up..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Referral Section -->
+    <div class="form-section">
+      <h2>📤 Referral</h2>
+
+      <div class="form-group">
+        <label>Referral Needed?</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input
+              type="radio"
+              id="referralNo"
+              name="referral_needed"
+              value="0"
+              checked
+            />
+            <label for="referralNo">No</label>
+          </div>
+          <div class="checkbox-item">
+            <input
+              type="radio"
+              id="referralYes"
+              name="referral_needed"
+              value="1"
+            />
+            <label for="referralYes">Yes</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="referralDetails" style="display: none">
+        <div class="form-group">
+          <label for="referralType">Type of Referral</label>
+          <select id="referralType" name="referral_type">
+            <option value="">Select referral type...</option>
+            <option value="doctor">Doctor/Physician</option>
+            <option value="hospital">Hospital</option>
+            <option value="specialist">Specialist</option>
+            <option value="home">Send Home</option>
+            <option value="parent">Contact Parent/Guardian</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="referralTo">Referred To</label>
+          <input
+            type="text"
+            id="referralTo"
+            name="referral_to"
+            placeholder="Name of facility, doctor, or institution..."
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Notes Section -->
+    <div class="form-section">
+      <h2>📝 Additional Notes</h2>
+
+      <div class="form-group">
+        <label for="visitNotes">Visit Notes</label>
+        <textarea
+          id="visitNotes"
+          name="visit_notes"
+          placeholder="Any additional observations or special instructions..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Follow-up Required?</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input
+              type="radio"
+              id="followUpNo"
+              name="follow_up_required"
+              value="0"
+              checked
+            />
+            <label for="followUpNo">No</label>
+          </div>
+          <div class="checkbox-item">
+            <input
+              type="radio"
+              id="followUpYes"
+              name="follow_up_required"
+              value="1"
+            />
+            <label for="followUpYes">Yes</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="followUpDetails" style="display: none">
+        <div class="form-group">
+          <label for="followUpDate">Follow-up Date</label>
+          <input type="date" id="followUpDate" name="follow_up_date" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Buttons -->
+    <div class="form-buttons">
+      <button type="submit" class="btn-submit">
+        💾 Save Clinic Visit Record
+      </button>
+      <a
+        href="{{ url_for('dashboard') }}"
+        class="btn-cancel"
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-decoration: none;
+        "
+      >
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Hidden data container for student and teacher information -->
+<div id="peopleDataContainer" style="display: none">
+  <div id="studentsData">
+    {% for student in students %}
+    <div
+      class="student-data"
+      data-id="{{ student.id }}"
+      data-name="{{ student.name }}"
+      data-code="{{ student.studentLRN }}"
+      data-class="{{ student.class }}"
+    ></div>
+    {% endfor %}
+  </div>
+  <div id="teachersData">
+    {% for teacher in teachers %}
+    <div
+      class="teacher-data"
+      data-id="{{ teacher.id }}"
+      data-name="{{ teacher.name }}"
+      data-code="{{ teacher.teacherID }}"
+      data-class="{{ teacher.department }}"
+    ></div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Set current date and time
+  const today = new Date().toISOString().split("T")[0];
+  const now = new Date().toTimeString().slice(0, 5);
+  document.getElementById("visitDate").value = today;
+  document.getElementById("visitTime").value = now;
+
+  // Build data objects from hidden elements
+  const studentsData = {};
+  document.querySelectorAll(".student-data").forEach((el) => {
+    studentsData[el.dataset.id] = {
+      name: el.dataset.name,
+      code: el.dataset.code,
+      class: el.dataset.class,
+    };
+  });
+
+  const teachersData = {};
+  document.querySelectorAll(".teacher-data").forEach((el) => {
+    teachersData[el.dataset.id] = {
+      name: el.dataset.name,
+      code: el.dataset.code,
+      class: el.dataset.class,
+    };
+  });
+
+  // Handle person type change
+  document
+    .getElementById("personType")
+    .addEventListener("change", function (e) {
+      const personSelect = document.getElementById("personId");
+      const personInfo = document.getElementById("personInfoDisplay");
+      personSelect.innerHTML = '<option value="">Select person...</option>';
+      personInfo.style.display = "none";
+
+      if (e.target.value === "student") {
+        Object.entries(studentsData).forEach(([id, data]) => {
+          const option = document.createElement("option");
+          option.value = id;
+          option.textContent = `${data.name} (${data.code})`;
+          personSelect.appendChild(option);
+        });
+      } else if (e.target.value === "teacher") {
+        Object.entries(teachersData).forEach(([id, data]) => {
+          const option = document.createElement("option");
+          option.value = id;
+          option.textContent = `${data.name} (${data.code})`;
+          personSelect.appendChild(option);
+        });
+      }
+    });
+
+  // Handle person selection
+  document.getElementById("personId").addEventListener("change", function (e) {
+    const personType = document.getElementById("personType").value;
+    const personInfo = document.getElementById("personInfoDisplay");
+
+    if (e.target.value) {
+      const data =
+        personType === "student"
+          ? studentsData[e.target.value]
+          : teachersData[e.target.value];
+      if (data) {
+        document.getElementById("personName").textContent = data.name;
+        document.getElementById("personCode").textContent = data.code;
+        document.getElementById("personClass").textContent = data.class;
+        personInfo.style.display = "block";
+      }
+    } else {
+      personInfo.style.display = "none";
+    }
+  });
+
+  // Show/hide referral details
+  document
+    .querySelectorAll('input[name="referral_needed"]')
+    .forEach((radio) => {
+      radio.addEventListener("change", function () {
+        document.getElementById("referralDetails").style.display =
+          this.value === "1" ? "block" : "none";
+      });
+    });
+
+  // Show/hide follow-up details
+  document
+    .querySelectorAll('input[name="follow_up_required"]')
+    .forEach((radio) => {
+      radio.addEventListener("change", function () {
+        document.getElementById("followUpDetails").style.display =
+          this.value === "1" ? "block" : "none";
+      });
+    });
+</script>
+{% endblock %}
